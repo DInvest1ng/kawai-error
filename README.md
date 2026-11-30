@@ -1,5 +1,7 @@
 # Kawaii Error
 
+[![CI](https://github.com/DInvest1ng/kawai-error/actions/workflows/ci.yml/badge.svg)](https://github.com/DInvest1ng/kawai-error/actions/workflows/ci.yml)
+
 Расширение VS Code: когда в коде появляется новая ошибка, в нижней панели выпрыгивает
 чиби-персонаж и говорит «Хозяин, ошибка!» (или другую фразу из облачка). Персонажа можно выбрать.
 
@@ -120,7 +122,7 @@
 ```sh
 npm install
 npm run compile   # проверка типов + eslint + сборка esbuild в dist/
-npm test          # unit-тесты шины ошибок и выбора реакций
+npm test          # unit-тесты (node:test), без запуска VS Code
 npm run test:integration  # тесты в настоящем VS Code (скачивается в .vscode-test/)
 npm run package   # собрать kawaii-error-0.1.1.vsix
 ```
@@ -132,6 +134,35 @@ npm run package   # собрать kawaii-error-0.1.1.vsix
 - или в VS Code: **Extensions → «…» → Install from VSIX…** и выбрать файл.
 
 После установки панель **Kawaii** появится в нижней панели рядом с Terminal/Problems.
+
+### Тесты
+
+```sh
+npm test                  # unit-тесты: быстрые, не требуют VS Code
+npm run test:integration  # интеграционные: поднимают настоящий VS Code
+```
+
+Unit-тесты лежат в `src/test/` и запускаются встроенным `node:test`. Модули, которым нужен
+`vscode` или `child_process` (config, детекторы, вебвью, плеер, `extension.ts`), получают
+заглушки из `src/test/helpers/`: там один хук в загрузчик CommonJS (`loaderHook.ts`) подменяет
+`require('vscode')` фейковым API и даёт подменять `spawn`. Поэтому проверяется настоящий код
+расширения, а не его копия.
+
+| Файл | Что покрывает |
+| --- | --- |
+| `errorBus.test.ts` | debounce, cooldown, приоритет источника и серьёзности |
+| `reaction.test.ts` | выбор реплики без повторов, эмоции, привязка озвучки |
+| `characters.test.ts` | загрузка пакетов персонажей, битые `character.json` |
+| `config.test.ts` | значения по умолчанию, клампы, фильтрация мусора в настройках |
+| `detectors.test.ts` | diagnostics (дифф ошибок, `onlyOnSave`), task, terminal, debug |
+| `audio.test.ts` | команды плеера по платформам, поиск `.wav`, фоллбэки, логи |
+| `waifuView.test.ts` | CSP/nonce, отложенная реакция до `ready`, карусель, спрайты |
+| `extension.test.ts` | вся связка `activate()`: команды, смена настроек и персонажа |
+
+Интеграционные тесты (`src/integration/`) гоняют реальные сценарии в VS Code: тестовая команда,
+новая диагностика, упавшая задача, команда в терминале с ненулевым кодом, исключение под отладчиком.
+Оба набора плюс сборка `.vsix` выполняются в GitHub Actions (`.github/workflows/ci.yml`):
+в PR — на Linux (Node 22 и 24) и Windows, при пуше в `main` добавляется macOS.
 
 ### Разработка
 
@@ -146,6 +177,8 @@ src/
   characters.ts         загрузка пакетов персонажей (media/characters/<id>/character.json)
   audio.ts              системный плеер
   waifuView.ts          WebviewViewProvider (CSP, asWebviewUri, postMessage)
+  test/                 unit-тесты (node:test) и заглушки vscode/child_process
+  integration/          тесты в настоящем VS Code (@vscode/test-electron)
 media/                  HTML/CSS/JS вебвью (облачко, карусель), общие звуки
 media/characters/       пакеты персонажей: character.json, спрайты, озвучка
 scripts/gen-placeholder-wav.mjs   генератор звуков-плейсхолдеров

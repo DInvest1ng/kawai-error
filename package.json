@@ -190,7 +190,8 @@
     "package:bundle": "npm run check-types && npm run lint && node esbuild.js --production",
     "check-types": "tsc --noEmit",
     "lint": "eslint src",
-    "compile-tests": "rm -rf out-test && tsc -p tsconfig.test.json",
+    "clean:test": "node -e \"require('fs').rmSync('out-test', { recursive: true, force: true })\"",
+    "compile-tests": "npm run clean:test && tsc -p tsconfig.test.json",
     "test": "npm run compile-tests && node --test \"out-test/test/**/*.test.js\"",
     "package": "vsce package --no-dependencies",
     "test:integration": "npm run compile && npm run compile-tests && node out-test/integration/runTest.js"
