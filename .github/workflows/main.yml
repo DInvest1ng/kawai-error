@@ -1,9 +1,8 @@
 name: CI
 
+# Лабораторная работа №5 требует запуск тестов после каждой операции push.
 on:
   push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -20,10 +19,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # GitHub's macOS arm64 runners queue for minutes, so they would hold up every
-        # pull request. Linux and Windows cover the real differences (paths, the player
-        # command); macOS joins in on pushes to main.
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+        # ubuntu-latest and windows-latest run on every push. The macOS arm64
+        # runners queue for minutes and cover no difference that Linux does
+        # not, so they join in on main only.
+        os: >-
+          ${{ fromJSON(github.ref == 'refs/heads/main'
+          && '["ubuntu-latest", "windows-latest", "macos-latest"]'
+          || '["ubuntu-latest", "windows-latest"]') }}
         node: ['22']
         include:
           - os: ubuntu-latest
