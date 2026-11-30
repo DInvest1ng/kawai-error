@@ -88,8 +88,10 @@ describe('activate', () => {
       ['test', 'happy', 'voice-test', 'Хозяин, это всего лишь проверка~'],
     );
     assert.equal(spawns.length, 1);
+    // On Windows the file sits inside the PowerShell script, not in an argument of its own.
+    const voiceLine = path.join('characters', 'natsuki', 'voice-test.wav');
     assert.ok(
-      spawns[0].args.some((a) => a.endsWith(path.join('characters', 'natsuki', 'voice-test.wav'))),
+      spawns[0].args.some((a) => a.includes(voiceLine)),
       `expected Natsuki's voice line, got ${JSON.stringify(spawns[0].args)}`,
     );
     assert.deepEqual(vscodeState().channels[0].lines, ['[test] x1 Kawaii: Test reaction']);

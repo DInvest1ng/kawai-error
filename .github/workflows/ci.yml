@@ -26,9 +26,9 @@ jobs:
           - os: ubuntu-latest
             node: '24'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -48,9 +48,9 @@ jobs:
     name: VS Code integration tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -59,7 +59,7 @@ jobs:
 
       # The downloaded VS Code build is ~150 MB; keep it between runs.
       - name: Cache the VS Code test build
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .vscode-test
           key: vscode-test-${{ runner.os }}-stable
@@ -75,9 +75,9 @@ jobs:
     name: Package the extension
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -87,7 +87,7 @@ jobs:
       - name: Build the .vsix
         run: npm run package
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: kawaii-error-vsix
           path: '*.vsix'
