@@ -180,7 +180,30 @@ describe('WaifuViewProvider', () => {
     view.webview.receive({ type: 'ready' });
     view.hide();
     await provider.show(reaction(), { durationMs: 6000, reveal: false });
-    assert.deepEqual(view.webview.types, ['init', 'react'], 'the page survives a panel tab change');
+    assert.deepEqual(
+      view.webview.types,
+      ['init', 'visibility', 'react'],
+      'the page survives a panel tab change',
+    );
+  });
+
+  it('tells the page when the panel tab hides and shows it again', () => {
+    const { view, resolve } = setup();
+    resolve();
+    view.webview.receive({ type: 'ready' });
+    view.setVisible(false);
+    view.setVisible(true);
+    assert.deepEqual(view.webview.posted.slice(1), [
+      { type: 'visibility', visible: false },
+      { type: 'visibility', visible: true },
+    ]);
+  });
+
+  it('says nothing to a page that is not ready yet', () => {
+    const { view, resolve } = setup();
+    resolve();
+    view.setVisible(false);
+    assert.deepEqual(view.webview.types, []);
   });
 
   it('waits for a new ready after the page is reloaded', async () => {

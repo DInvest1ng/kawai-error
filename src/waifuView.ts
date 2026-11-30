@@ -12,6 +12,7 @@ interface CharacterCard {
 type ToWebview =
   | { type: 'init'; characters: CharacterCard[]; current: string }
   | { type: 'react'; reaction: Reaction; durationMs: number }
+  | { type: 'visibility'; visible: boolean }
   | { type: 'openPicker' };
 
 type FromWebview =
@@ -78,6 +79,13 @@ export class WaifuViewProvider implements vscode.WebviewViewProvider, vscode.Dis
           this.shownEmitter.fire({ sprite: msg.sprite, loaded: msg.loaded });
         } else if (msg.type === 'select') {
           this.selectEmitter.fire(msg.id);
+        }
+      }),
+      // The page stays alive while hidden, so it has to stop its display countdown:
+      // otherwise the character leaves the stage while nobody is looking at the panel.
+      view.onDidChangeVisibility(() => {
+        if (this.ready) {
+          void view.webview.postMessage({ type: 'visibility', visible: view.visible } satisfies ToWebview);
         }
       }),
       view.onDidDispose(() => {

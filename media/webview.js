@@ -48,6 +48,18 @@
   let timers = [];
   /** @type {number | undefined} */
   let mouthTimer;
+  /** Таймер ухода со сцены; живёт отдельно, его можно ставить на паузу. */
+  /** @type {number | undefined} */
+  let leaveTimer;
+  /** Момент ухода (wall clock); undefined — персонажа на сцене нет. */
+  /** @type {number | undefined} */
+  let leaveAt;
+  /** Остаток отсчёта, пока панель скрыта. */
+  /** @type {number | undefined} */
+  let leaveLeft;
+  /** Что сейчас показано — чтобы пережить перезагрузку страницы. */
+  /** @type {{reaction: any, durationMs: number} | undefined} */
+  let shown;
 
   function later(/** @type {() => void} */ fn, /** @type {number} */ ms) {
     timers.push(window.setTimeout(fn, ms));
@@ -57,6 +69,35 @@
     timers.forEach((t) => clearTimeout(t));
     timers = [];
     stopTalking();
+  }
+
+  function saveState() {
+    vscode.setState(shown ? { reaction: shown.reaction, durationMs: shown.durationMs, leaveAt } : undefined);
+  }
+
+  function scheduleLeave(/** @type {number} */ ms) {
+    clearTimeout(leaveTimer);
+    leaveAt = Date.now() + ms;
+    leaveLeft = undefined;
+    leaveTimer = window.setTimeout(leave, ms);
+    saveState();
+  }
+
+  /** Панель скрыли: замораживаем остаток, иначе персонаж уйдёт, пока на него никто не смотрит. */
+  function pauseLeave() {
+    if (leaveTimer === undefined) {
+      return;
+    }
+    clearTimeout(leaveTimer);
+    leaveTimer = undefined;
+    leaveLeft = Math.max(0, (leaveAt ?? 0) - Date.now());
+  }
+
+  function resumeLeave() {
+    if (leaveLeft === undefined) {
+      return;
+    }
+    scheduleLeave(leaveLeft);
   }
 
   function setSprite(/** @type {string} */ name) {
@@ -134,6 +175,11 @@
   }
 
   function leave() {
+    leaveTimer = undefined;
+    leaveAt = undefined;
+    leaveLeft = undefined;
+    shown = undefined;
+    saveState();
     stopTalking();
     stage.classList.add('leaving');
     later(() => {
@@ -163,6 +209,7 @@
   /** @param {{phrase: string, emotion: string, source: string, detail: string, count: number}} r */
   function react(r, /** @type {number} */ durationMs) {
     resetTimers();
+    shown = { reaction: r, durationMs };
     setSprite(r.emotion);
     reportShown(r.emotion);
     source.textContent = SOURCE_LABELS[/** @type {keyof typeof SOURCE_LABELS} */ (r.source)] || r.source;
@@ -181,7 +228,7 @@
       });
     }, appearDelay);
 
-    later(leave, Math.max(durationMs, appearDelay + Array.from(r.phrase).length * TYPE_MS + 1000));
+    scheduleLeave(Math.max(durationMs, appearDelay + Array.from(r.phrase).length * TYPE_MS + 1000));
   }
 
   // ---- Character carousel ----
@@ -322,13 +369,26 @@
       sprites = characters.find((c) => c.id === currentId)?.sprites ?? {};
       pickBtn.hidden = characters.length < 2;
       if (!stage.classList.contains('visible')) {
-        setSprite('idle');
+        // Страницу могли выгрузить вместе с панелью: вернём сцену, если время показа не вышло.
+        const saved = vscode.getState();
+        const left = saved && saved.leaveAt ? saved.leaveAt - Date.now() : 0;
+        if (saved && left > 300) {
+          react(saved.reaction, left);
+        } else {
+          setSprite('idle');
+        }
       }
       if (isPickerOpen()) {
         renderCarousel();
       }
     } else if (msg.type === 'react') {
       react(msg.reaction, msg.durationMs);
+    } else if (msg.type === 'visibility') {
+      if (msg.visible) {
+        resumeLeave();
+      } else {
+        pauseLeave();
+      }
     } else if (msg.type === 'openPicker') {
       openPicker();
     }

@@ -126,12 +126,12 @@ npm install
 npm run compile   # проверка типов + eslint + сборка esbuild в dist/
 npm test          # unit-тесты (node:test), без запуска VS Code
 npm run test:integration  # тесты в настоящем VS Code (скачивается в .vscode-test/)
-npm run package   # собрать kawaii-error-0.4.1.vsix
+npm run package   # собрать kawaii-error-0.4.2.vsix
 ```
 
 Установка `.vsix`:
 
-- из терминала: `code --install-extension kawaii-error-0.4.1.vsix --force`
+- из терминала: `code --install-extension kawaii-error-0.4.2.vsix --force`
   (если команды `code` нет: в VS Code **Command Palette → «Shell Command: Install 'code' command in PATH»**);
 - или в VS Code: **Extensions → «…» → Install from VSIX…** и выбрать файл.
 

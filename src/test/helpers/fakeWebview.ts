@@ -42,10 +42,14 @@ export class FakeView {
     this.visible = true;
   }
 
-  /** VS Code tears the page down when the panel is hidden. */
-  hide(): void {
-    this.visible = false;
+  /** Switches the panel to another tab and back. */
+  setVisible(visible: boolean): void {
+    this.visible = visible;
     this.visibility.fire();
+  }
+
+  hide(): void {
+    this.setVisible(false);
   }
 
   destroy(): void {
