@@ -20,7 +20,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # GitHub's macOS arm64 runners queue for minutes, so they would hold up every
+        # pull request. Linux and Windows cover the real differences (paths, the player
+        # command); macOS joins in on pushes to main.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest", "macos-latest"]') }}
         node: ['22']
         include:
           - os: ubuntu-latest

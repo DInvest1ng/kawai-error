@@ -161,8 +161,8 @@ Unit-тесты лежат в `src/test/` и запускаются встрое
 
 Интеграционные тесты (`src/integration/`) гоняют реальные сценарии в VS Code: тестовая команда,
 новая диагностика, упавшая задача, команда в терминале с ненулевым кодом, исключение под отладчиком.
-Оба набора плюс сборка `.vsix` выполняются в GitHub Actions (`.github/workflows/ci.yml`)
-на Linux, macOS и Windows.
+Оба набора плюс сборка `.vsix` выполняются в GitHub Actions (`.github/workflows/ci.yml`):
+в PR — на Linux (Node 22 и 24) и Windows, при пуше в `main` добавляется macOS.
 
 ### Разработка
 

@@ -5,8 +5,9 @@
 - Unit-тесты на `config`, детекторы, `audio`, вебвью и всю связку `activate()` — 116 тестов
   вместо 27. `require('vscode')` и `spawn` подменяются заглушками из `src/test/helpers/`,
   так что проверяется настоящий код расширения.
-- CI в GitHub Actions: типы, eslint и unit-тесты на Linux/macOS/Windows (Node 22 и 24),
+- CI в GitHub Actions: типы, eslint и unit-тесты на Linux (Node 22 и 24) и Windows,
   интеграционные тесты в настоящем VS Code под xvfb и сборка `.vsix`.
+  macOS подключается при пуше в `main`: его arm64-раннеры стоят в очереди минутами.
 - `npm test` больше не зависит от `rm` — работает и на Windows.
 
 ## 0.4.0
