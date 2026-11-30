@@ -1,6 +1,6 @@
 // Общий шаблон для отчётов по лабораторным. Подставь свои данные в двух строках ниже.
 #let student = "Истомин Д."
-#let group = "⟨группа⟩"
+#let group = "М3113"
 
 #let repo = "https://github.com/DInvest1ng/kawai-error"
 
