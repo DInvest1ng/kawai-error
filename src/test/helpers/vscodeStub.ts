@@ -222,6 +222,8 @@ class State {
   readonly executed: { command: string; args: unknown[] }[] = [];
   readonly channels: OutputChannelStub[] = [];
   readonly webviewProviders = new Map<string, unknown>();
+  /** Третий аргумент registerWebviewViewProvider: { webviewOptions }. */
+  readonly webviewViewOptions = new Map<string, unknown>();
   activeTextEditor: unknown = undefined;
 }
 
@@ -288,8 +290,9 @@ export const vscode = {
       state.channels.push(channel);
       return channel;
     },
-    registerWebviewViewProvider: (id: string, provider: unknown) => {
+    registerWebviewViewProvider: (id: string, provider: unknown, options?: unknown) => {
       state.webviewProviders.set(id, provider);
+      state.webviewViewOptions.set(id, options);
       return new Disposable(() => state.webviewProviders.delete(id));
     },
     onDidEndTerminalShellExecution: (listener: Listener<Parameters<State['onDidEndTerminalShellExecution']['fire']>[0]>) =>

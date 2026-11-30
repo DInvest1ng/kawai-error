@@ -79,6 +79,13 @@ describe('activate', () => {
     );
   });
 
+  it('registers the view so the panel keeps its page when the tab changes', () => {
+    start();
+    assert.deepEqual(vscodeState().webviewViewOptions.get(WaifuViewProvider.viewId), {
+      webviewOptions: { retainContextWhenHidden: true },
+    });
+  });
+
   it('answers the test command with a happy reaction, a voice line and a log entry', () => {
     const { reactions } = start();
     vscodeState().commands.get('kawaiiError.testReaction')!();

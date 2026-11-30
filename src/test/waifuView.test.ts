@@ -174,13 +174,22 @@ describe('WaifuViewProvider', () => {
     assert.deepEqual(view.webview.types, ['init', 'init']);
   });
 
-  it('waits for a new ready after the page is hidden or reloaded', async () => {
+  it('keeps a hidden page alive: the view is registered with retainContextWhenHidden', async () => {
     const { provider, view, resolve } = setup();
     resolve();
     view.webview.receive({ type: 'ready' });
     view.hide();
     await provider.show(reaction(), { durationMs: 6000, reveal: false });
-    assert.deepEqual(view.webview.types, ['init'], 'posted to a torn-down page');
+    assert.deepEqual(view.webview.types, ['init', 'react'], 'the page survives a panel tab change');
+  });
+
+  it('waits for a new ready after the page is reloaded', async () => {
+    const { provider, view, resolve } = setup();
+    resolve();
+    view.webview.receive({ type: 'ready' });
+    provider.refresh();
+    await provider.show(reaction(), { durationMs: 6000, reveal: false });
+    assert.deepEqual(view.webview.types, ['init'], 'posted to a page that is still reloading');
     view.webview.receive({ type: 'ready' });
     assert.deepEqual(view.webview.types, ['init', 'init', 'react']);
   });

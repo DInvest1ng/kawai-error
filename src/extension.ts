@@ -61,7 +61,11 @@ export function activate(context: vscode.ExtensionContext): KawaiiApi {
     view,
     { dispose: () => bus.dispose() },
     { dispose: () => detectors.forEach((d) => d.dispose()) },
-    vscode.window.registerWebviewViewProvider(WaifuViewProvider.viewId, view),
+    // retainContextWhenHidden: switching panel tabs would otherwise tear the page
+    // down, and the character would be back to idle on every return.
+    vscode.window.registerWebviewViewProvider(WaifuViewProvider.viewId, view, {
+      webviewOptions: { retainContextWhenHidden: true },
+    }),
     vscode.commands.registerCommand('kawaiiError.testReaction', () => {
       bus.emitNow({ source: 'test', message: 'Kawaii: Test reaction', severity: 'error', count: 1 });
     }),

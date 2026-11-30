@@ -80,12 +80,6 @@ export class WaifuViewProvider implements vscode.WebviewViewProvider, vscode.Dis
           this.selectEmitter.fire(msg.id);
         }
       }),
-      // Without retainContextWhenHidden the page is torn down when hidden and sends 'ready' again.
-      view.onDidChangeVisibility(() => {
-        if (!view.visible) {
-          this.ready = false;
-        }
-      }),
       view.onDidDispose(() => {
         this.view = undefined;
         this.ready = false;
